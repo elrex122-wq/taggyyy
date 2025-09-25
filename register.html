@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registro - Taggy Stickers</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="logo">
+    <img src="img/logo.png" alt="Logo">
+    <h1>Taggy Stickers</h1>
+  </div>
+  <ul>
+    <li><a href="index.html">Inicio</a></li>
+    <li><a href="register.html" class="active">Registro</a></li>
+    <li><a href="catalogo.html">Catálogo</a></li>
+  </ul>
+</nav>
+
+<div class="form-wrapper">
+  <div class="form-box">
+    <h2>Registrarse</h2>
+    <form id="registerForm" novalidate>
+      <input id="nombre" type="text" placeholder="Nombre" required>
+      <input id="apellido" type="text" placeholder="Apellido" required>
+      <input id="telefono" type="tel" placeholder="Teléfono" required>
+      <input id="nuevoUsuario" type="text" placeholder="Usuario" required>
+      <input id="nuevaContrasena" type="password" placeholder="Contraseña" required>
+      <input id="confirmarContrasena" type="password" placeholder="Confirmar contraseña" required>
+      <button type="submit">Registrarse</button>
+      <p id="auth-msg" class="form-msg" aria-live="polite"></p>
+    </form>
+  </div>
+</div>
+
+<script>
+const form = document.getElementById("registerForm");
+const msg = document.getElementById("auth-msg");
+
+form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const nombre = document.getElementById("nombre").value.trim();
+    const apellido = document.getElementById("apellido").value.trim();
+    const telefono = document.getElementById("telefono").value.trim();
+    const usuario = document.getElementById("nuevoUsuario").value.trim();
+    const contrasena = document.getElementById("nuevaContrasena").value.trim();
+    const confirmar = document.getElementById("confirmarContrasena").value.trim();
+
+    if (!nombre || !apellido || !telefono || !usuario || !contrasena || !confirmar) {
+        msg.textContent = "⚠️ Completa todos los campos.";
+        msg.style.color = "red";
+        return;
+    }
+
+    if (contrasena !== confirmar) {
+        msg.textContent = "⚠️ Las contraseñas no coinciden.";
+        msg.style.color = "red";
+        return;
+    }
+
+    try {
+        const res = await fetch("api/register.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ nombre, apellido, telefono, usuario, password: contrasena })
+        });
+
+        const data = await res.json();
+        if (data.success) {
+            msg.textContent = "✅ Registro exitoso. Ahora puedes iniciar sesión.";
+            msg.style.color = "green";
+            form.reset();
+        } else {
+            msg.textContent = "❌ " + data.message;
+            msg.style.color = "red";
+        }
+    } catch (err) {
+        msg.textContent = "❌ Error en la conexión con el servidor.";
+        msg.style.color = "red";
+        console.error(err);
+    }
+});
+</script>
+
+</body>
+</html>
+
+
